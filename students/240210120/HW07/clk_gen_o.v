@@ -1,20 +1,49 @@
-module top_tb;
-    wire led_fast;
-    wire led_slow;
-    wire [3:0] cnt_fast;
-    wire [5:0] cnt_slow;
+module led_blink(led_fast, led_slow);
+    output led_fast, led_slow;
+    reg led_fast, led_slow;
+    reg [3:0] cnt_fast;
+    reg [5:0] cnt_slow;
+    wire clk;
 
-    led_blink u_led_blink(led_fast, led_slow);
-
-    assign cnt_fast = u_led_blink.cnt_fast;
-    assign cnt_slow = u_led_blink.cnt_slow;
+    clk_gen u_clk(clk);
 
     initial
     begin
-        $dumpfile("top_tb.vcd");
-        $dumpvars();
-        $monitor("t=%0t cnt_fast=%0d led_fast=%b cnt_slow=%0d led_slow=%b",
-                 $time, cnt_fast, led_fast, cnt_slow, led_slow);
-        #4000 $finish;
+        cnt_fast = 4'd0;
+        cnt_slow = 6'd0;
+        led_fast = 1'b0;
+        led_slow = 1'b0;
+    end
+
+    always @(posedge clk)
+    begin
+        if (cnt_fast == 4'd4)
+        begin
+            cnt_fast <= 4'd0;
+            led_fast <= ~led_fast;
+        end
+        else
+            cnt_fast <= cnt_fast + 4'd1;
+    end
+
+    always @(posedge clk)
+    begin
+        if (cnt_slow == 6'd49)
+        begin
+            cnt_slow <= 6'd0;
+            led_slow <= ~led_slow;
+        end
+        else
+            cnt_slow <= cnt_slow + 6'd1;
+    end
+endmodule
+
+module clk_gen(clk);
+    output clk;
+    reg clk;
+    initial
+    begin
+        clk = 0;
+        forever #10 clk = ~clk;
     end
 endmodule
